@@ -107,6 +107,32 @@ The mod's words are in English by default, and one button switches them to Indon
   and the last event seen (`evAt`). Gold, shop items and records live in shared `herdventure.guild`
   (an older `gold` in localStorage moves there once).
 
+### The guild shop
+
+- **Opening it:**
+  - Click a building on the island: the Guild Hall opens Looks, the forge opens Battle, and the quest
+    board opens the Hall of Fame.
+  - The click boxes sit around the map's door nodes, so they follow a regenerated island.
+  - The gold chip and "Herdventure: guild shop" in the palette also open the shop.
+- **Looks:**
+  - Name dyes cost 300 each and titles 500 each.
+  - Clicking a dye or title tries it on in the preview on the right.
+  - "Buy & wear" pays for what is not owned yet.
+  - Once bought, either can be put on any hero; both show over the hero on the island and in the
+    Guild list.
+- **Battle:** one-use items.
+  - A critical potion makes the next blow hit 3×.
+  - A slime bomb bursts every minion.
+- **Guild:** the Hall of Fame (1500) adds a chip to the Guild list's header.
+  - The chip shows the highest boss slain and the kill count, and takes no extra height.
+  - Hovering shows the top-damage hero too; clicking opens the Hall of Fame tab.
+  - Records start from the boss's level (it only rises on a kill).
+- **Storage:** everything lives in one shared value, `herdventure.guild`, of a few hundred bytes. Nothing
+  adds art or animation.
+- **Writes:**
+  - Each event pays once, however many islands are open.
+  - Records are written by one island at most every 30 s, not once per blow.
+
 ## Built from
 
 - **One mod, `mods/herdventure/`, chosen by props in `main.js`:**
@@ -145,32 +171,6 @@ The mod's words are in English by default, and one button switches them to Indon
   - `art/*-2.png`: a hand-drawn fallback set.
   - All of it is built by `tools/build.py`, `slice.py` and `fx.py` from source sheets that are
     not shipped (see Watch out).
-
-## The guild shop
-
-- **Opening it:**
-  - Click a building on the island: the Guild Hall opens Looks, the forge opens Battle, and the quest
-    board opens the Hall of Fame.
-  - The click boxes sit around the map's door nodes, so they follow a regenerated island.
-  - The gold chip and "Herdventure: guild shop" in the palette also open the shop.
-- **Looks:**
-  - Name dyes cost 300 each and titles 500 each.
-  - Clicking a dye or title tries it on in the preview on the right.
-  - "Buy & wear" pays for what is not owned yet.
-  - Once bought, either can be put on any hero; both show over the hero on the island and in the
-    Guild list.
-- **Battle:** one-use items.
-  - A critical potion makes the next blow hit 3×.
-  - A slime bomb bursts every minion.
-- **Guild:** the Hall of Fame (1500) adds a chip to the Guild list's header.
-  - The chip shows the highest boss slain and the kill count, and takes no extra height.
-  - Hovering shows the top-damage hero too; clicking opens the Hall of Fame tab.
-  - Records start from the boss's level (it only rises on a kill).
-- **Storage:** everything lives in one shared value, `herdventure.guild`, of a few hundred bytes. Nothing
-  adds art or animation.
-- **Writes:**
-  - Each event pays once, however many islands are open.
-  - Records are written by one island at most every 30 s, not once per blow.
 
 ## Watch out
 
