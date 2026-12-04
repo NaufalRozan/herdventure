@@ -1,0 +1,8 @@
+**/tools/local.json
+**/sources/
+__pycache__/
+*.pyc
+*.d.ts
+jsconfig.json
+.DS_Store
+*.error

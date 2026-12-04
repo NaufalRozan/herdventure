@@ -1,0 +1,2 @@
+// Written by tools/build.py: heroes that have generated (HD) art.
+export default {"ver": "1204142809", "cell": 160, "base": 152, "fig": 112, "heroes": ["rin", "kael", "momo", "taro", "lumi", "zed", "yuki", "bram", "pip", "nori", "bolt", "kit"], "boss": {"cell": 192, "base": 183, "fig": 140}, "island": {"w": 2048, "h": 1143, "horizon": 0.55, "sky": [1024.0, 567.81], "ocean": [512.0, 576.0], "oceanFile": "ocean-1204142809c.png", "skyBase": "#20124d", "oceanBase": "#001f4d"}};

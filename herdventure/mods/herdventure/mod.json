@@ -1,0 +1,39 @@
+{
+  "place": "left",
+  "size": 460,
+  "title": "Herdventure",
+  "palette": [
+    {
+      "title": "Herdventure: Guild (hero list)",
+      "command": "tab.new",
+      "args": {
+        "mod": "herdventure",
+        "props": {
+          "part": "roster"
+        }
+      },
+      "words": "agents heroes roster"
+    },
+    {
+      "title": "Herdventure: island in a tab",
+      "command": "tab.new",
+      "args": {
+        "mod": "herdventure",
+        "props": {
+          "part": "world"
+        }
+      },
+      "words": "agents heroes island"
+    },
+    {
+      "title": "Herdventure: guild shop",
+      "command": "herdventure.shop",
+      "words": "shop store gold cosmetics toko"
+    },
+    {
+      "title": "Herdventure: demo on/off (made-up heroes, for screenshots)",
+      "command": "herdventure.demo",
+      "words": "demo screenshot preview"
+    }
+  ]
+}

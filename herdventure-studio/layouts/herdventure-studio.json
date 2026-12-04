@@ -1,0 +1,295 @@
+{
+  "id": "root",
+  "type": "column",
+  "children": [
+    {
+      "id": "zones",
+      "type": "block",
+      "content": {
+        "mod": "herdventure-hud",
+        "props": {
+          "role": "zones"
+        }
+      },
+      "size": {
+        "px": 40
+      },
+      "window_drag": true
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "children": [
+        {
+          "id": "realm",
+          "type": "column",
+          "children": [
+            {
+              "id": "guild",
+              "type": "block",
+              "content": {
+                "mod": "herdventure",
+                "props": {
+                  "part": "roster"
+                }
+              },
+              "size": {
+                "weight": 2
+              },
+              "min": 110,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 10
+            },
+            {
+              "id": "world",
+              "type": "block",
+              "content": {
+                "mod": "herdventure",
+                "props": {
+                  "part": "world"
+                }
+              },
+              "size": {
+                "weight": 5
+              },
+              "min": 260,
+              "background": "#14123a",
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 10,
+              "shadow": "md"
+            },
+            {
+              "id": "mac",
+              "type": "block",
+              "size": {
+                "px": 192
+              },
+              "min": 150,
+              "radius": 10,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "content": {
+                "mod": "herdventure-stats"
+              }
+            }
+          ],
+          "size": {
+            "px": 520
+          },
+          "min": 300,
+          "max": 900,
+          "gap": 8,
+          "divider": {
+            "width": 2,
+            "color": "#00000000",
+            "hover": "accent"
+          }
+        },
+        {
+          "id": "main",
+          "type": "block",
+          "content": {
+            "tab": "active",
+            "pane": {
+              "header": {
+                "content": {
+                  "mod": "herdventure-hud",
+                  "props": {
+                    "role": "frame"
+                  }
+                },
+                "reveal": "always",
+                "height": 28,
+                "position": "top"
+              },
+              "background": "background",
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "focus": {
+                "width": 1.5,
+                "color": "accent"
+              },
+              "veil": 0.15000000596046448,
+              "radius": 10,
+              "gap": 8,
+              "lone": true
+            }
+          }
+        },
+        {
+          "id": "side",
+          "type": "column",
+          "children": [
+            {
+              "id": "explorer",
+              "type": "stack",
+              "children": [
+                {
+                  "id": "files",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdventure-files"
+                  },
+                  "background": "surface"
+                },
+                {
+                  "id": "run",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdventure-run"
+                  },
+                  "background": "surface"
+                }
+              ],
+              "active": "files",
+              "header": {
+                "content": {
+                  "mod": "herdventure-hud",
+                  "props": {
+                    "role": "sidetabs",
+                    "stack": "explorer",
+                    "tabs": [
+                      [
+                        "files",
+                        "🗂",
+                        "Workspace",
+                        ""
+                      ],
+                      [
+                        "run",
+                        "🐞",
+                        "Debug & Run",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "height": 32
+              },
+              "size": {
+                "weight": 3
+              },
+              "min": 160,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 10
+            },
+            {
+              "id": "scm",
+              "type": "stack",
+              "children": [
+                {
+                  "id": "changes",
+                  "type": "block",
+                  "content": {
+                    "mod": "herdventure-changes"
+                  },
+                  "background": "surface"
+                }
+              ],
+              "active": "changes",
+              "header": {
+                "content": {
+                  "mod": "herdventure-hud",
+                  "props": {
+                    "role": "sidetabs",
+                    "stack": "scm",
+                    "tabs": [
+                      [
+                        "changes",
+                        "⎇",
+                        "Source Control",
+                        ""
+                      ]
+                    ]
+                  }
+                },
+                "height": 32
+              },
+              "size": {
+                "weight": 3
+              },
+              "min": 120,
+              "border": {
+                "width": 1,
+                "color": "border"
+              },
+              "radius": 10
+            }
+          ],
+          "size": {
+            "px": 360
+          },
+          "min": 260,
+          "max": 720,
+          "gap": 8,
+          "divider": {
+            "width": 2,
+            "color": "#00000000",
+            "hover": "accent"
+          }
+        }
+      ],
+      "padding": 8,
+      "gap": 8,
+      "divider": {
+        "width": 2,
+        "color": "#00000000",
+        "hover": "accent"
+      }
+    },
+    {
+      "id": "hotbar",
+      "type": "block",
+      "content": {
+        "mod": "herdventure-hud",
+        "props": {
+          "role": "hotbar",
+          "toggles": [
+            [
+              "realm",
+              "🌍",
+              "Island"
+            ],
+            [
+              "side",
+              "🗂",
+              "Right panel"
+            ]
+          ]
+        }
+      },
+      "size": {
+        "px": 48
+      },
+      "window_drag": true
+    }
+  ],
+  "background": "canvas",
+  "theme": "herdventure",
+  "terminal_padding": [
+    8,
+    6
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    13
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border"
+  }
+}

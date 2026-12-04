@@ -1,0 +1,132 @@
+{
+  "src": "sources",
+  "cell": 160,
+  "height": 112,
+  "heroes": {
+    "rin": {
+      "file": "Rin.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": -6
+      }
+    },
+    "kael": {
+      "file": "Kael.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "momo": {
+      "file": "Momo.jpeg",
+      "cols": 4,
+      "rows": 7,
+      "walk": {
+        "right": 6,
+        "left": -6
+      }
+    },
+    "taro": {
+      "file": "Paladin.jpeg",
+      "cols": 4,
+      "rows": 7,
+      "walk": {
+        "right": -6,
+        "left": 6
+      }
+    },
+    "lumi": {
+      "file": "Lumi.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "zed": {
+      "file": "Zed.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "yuki": {
+      "file": "Yuki.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "bram": {
+      "file": "Bram.jpeg",
+      "cols": 4,
+      "rows": 7,
+      "walk": {
+        "right": 6,
+        "left": -6
+      },
+      "dropGreen": true
+    },
+    "pip": {
+      "file": "pip.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "nori": {
+      "file": "Nori.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    },
+    "bolt": {
+      "file": "bolt.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      },
+      "dropGreen": true
+    },
+    "kit": {
+      "file": "kit.jpeg",
+      "cols": 4,
+      "rows": 8,
+      "walk": {
+        "right": 6,
+        "left": 7
+      }
+    }
+  },
+  "boss": {
+    "file": "Slime.jpeg",
+    "cols": 4,
+    "rows": 3,
+    "cell": 192,
+    "height": 140
+  },
+  "island": {
+    "file": "Gemini_Generated_Image_k7n6sbk7n6sbk7n6.jpeg",
+    "width": 2048,
+    "cutout": true,
+    "horizon": 0.55,
+    "sky": "Gemini_Generated_Image_27qb5427qb5427qb.jpeg",
+    "ocean": "Gemini_Generated_Image_gvily3gvily3gvil.jpeg"
+  }
+}

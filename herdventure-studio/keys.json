@@ -1,0 +1,6 @@
+{
+  "layout:herdventure-studio": {
+    "cmd-j": "herdventure.talk",
+    "cmd-p": "mod.open:herdventure-goto"
+  }
+}
