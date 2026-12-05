@@ -4,11 +4,17 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, theme, props, closeOverlay, run, appHome, home } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, theme, props, closeOverlay, run, appHome, home, shared } from "herdr";
 
 // Spaces that show a VS Code workspace (the same as herdventure-files and herdventure-changes): the space's
 // name in workspaces.json ({ "space name": "~/path/x.code-workspace" }) in the app's folder, else a
 // *.code-workspace in the space's folder or its parent.
+// What was picked in the Files panel's header for a space (shared "herdventure.workspaces": a
+// .code-workspace or a plain folder): it comes before workspaces.json and the guess.
+function chosen(space) {
+  const p = space && shared("herdventure.workspaces")?.[space.id];
+  return !p ? null : p.endsWith(".code-workspace") ? { workspace: p } : { folder: p };
+}
 async function workspaceOf(name, folder) {
   let names = {};
   try { names = JSON.parse((await readTextFile(`${appHome()}/workspaces.json`)) ?? "{}") ?? {}; } catch { /* none */ }
@@ -24,12 +30,13 @@ function where() {
   const space = spaces().find((s) => s.active), f = focused();
   const pane = f?.pane ? panes().find((p) => p.pane === f.pane) : null;
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
-  return { on, name: on ? null : space?.name, folder: space?.folder, cwd: pane?.cwd || f?.cwd || space?.folder };
+  return { on, name: on ? null : space?.name, folder: space?.folder, cwd: pane?.cwd || f?.cwd || space?.folder, pick: on ? null : chosen(space) };
 }
 
 // The workspace's folders: [{ name, dir }].
-async function folders({ on, name, folder, cwd }) {
-  const workspace = on ? null : await workspaceOf(name, folder || cwd);
+async function folders({ on, name, folder, cwd, pick }) {
+  if (pick?.folder) return [{ name: pick.folder.split("/").pop(), dir: pick.folder }];
+  const workspace = on ? null : pick?.workspace ?? await workspaceOf(name, folder || cwd);
   if (workspace) {
     const base = workspace.slice(0, workspace.lastIndexOf("/"));
     return JSON.parse(await readTextFile(workspace)).folders.map((f) => ({

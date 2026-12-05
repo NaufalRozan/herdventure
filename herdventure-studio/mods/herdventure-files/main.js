@@ -1,7 +1,7 @@
 // A lazy file browser for the focused pane's folder, with bounded read-only previews.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, window, run, appHome, home } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, window, run, appHome, home, shared, setShared, pickFiles, pickFolder } from "herdr";
 
 // The panels share data in one VM, but their host tasks belong to separate copies.
 const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
@@ -47,10 +47,22 @@ async function repoStatus(root, on, { after, visiting, urgent, allowInactive }, 
   return null;
 }
 
-// Spaces shown as a VS Code workspace (its folders, whatever the pane's folder): by space name in
-// <app folder>/workspaces.json ({"Space name": "~/path/x.code-workspace"}: your own file, not part of
-// the layout), else a *.code-workspace in the space's folder or the one above it (looked up once per
-// folder, in the background). Local machine only.
+// Spaces shown as a VS Code workspace (its folders, whatever the pane's folder): first what was picked
+// in this panel's header (shared "herdventure.workspaces": { spaceId: a .code-workspace or a folder }),
+// then by space name in <app folder>/workspaces.json ({"Space name": "~/path/x.code-workspace"}: your
+// own file, not part of the layout), else a *.code-workspace in the space's folder or the one above it
+// (looked up once per folder, in the background). Local machine only.
+const PICKS = "herdventure.workspaces";
+function chosen(space) {
+  const p = space && shared(PICKS)?.[space.id];
+  return !p ? null : p.endsWith(".code-workspace") ? { workspace: p } : { folder: p };
+}
+function choose(space, path) {
+  const all = { ...(shared(PICKS) ?? {}) };
+  if (path) all[space.id] = path; else delete all[space.id];
+  setShared(PICKS, all);
+}
+const tilde = (p) => (p.startsWith(home() + "/") ? "~" + p.slice(home().length) : p);
 const WS = { names: {}, found: new Map(), ready: false };
 readTextFile(`${appHome()}/workspaces.json`)
   .then((t) => { try { WS.names = JSON.parse(t ?? "{}") ?? {}; } catch { /* none */ } })
@@ -98,9 +110,10 @@ function location() {
   const space = spaces().find(s => s.active), f = focused();
   const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
-  const workspace = on ? null : workspaceOf(space?.name, space?.folder || pane?.cwd);
-  const cwd = workspace ? workspace.slice(0, workspace.lastIndexOf("/")) : pane?.cwd || f?.cwd || space?.folder;
-  return { cwd, on, space: space?.id, workspace };
+  const pick = on ? null : chosen(space);
+  const workspace = on ? null : pick ? pick.workspace ?? null : workspaceOf(space?.name, space?.folder || pane?.cwd);
+  const cwd = workspace ? workspace.slice(0, workspace.lastIndexOf("/")) : pick?.folder || pane?.cwd || f?.cwd || space?.folder;
+  return { cwd, on, space: space?.id, workspace, picked: Boolean(pick) };
 }
 const key = () => JSON.stringify(location());
 const PER_FOLDER = 500, TOTAL = 5000;
@@ -134,8 +147,63 @@ export default class Files extends View {
   init(_props, cx) {
     this.saved = new Map();
     this.entries = new Map(); this.folders = new Set(); this.pending = new Set(); this.marks = {};
+    this.menu = false; this.found = []; this.note = null; this.closedAt = 0;
     this.refresh(cx);
-    cx.timer.every(500, cx => this.refreshIfDue(cx));
+    // A pick in the header (or in another copy of this panel) changes the key: redraw to follow it.
+    cx.timer.every(500, cx => { if (key() !== this.context?.key) cx.notify(); else this.refreshIfDue(cx); });
+  }
+
+  // The header's picker: what this space shows, kept per space until set back to Automatic.
+  openMenu(cx) {
+    if (!this.menu && Date.now() - this.closedAt < 300) return;  // the press that just closed it
+    this.menu = !this.menu; this.note = null;
+    if (this.menu) {
+      const space = spaces().find(s => s.active), f = focused();
+      const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
+      const from = space?.folder || pane?.cwd;
+      this.found = [];
+      if (from) cx.spawn(async cx => {
+        const find = 'for d in "$1" "$(dirname "$1")"; do find "$d" -maxdepth 2 -name "*.code-workspace" -not -path "*/node_modules/*" 2>/dev/null; done | sort -u | head -12';
+        try { this.found = (await exec("/bin/sh", ["-c", find, "find", from], { timeout: 4000 })).stdout.split("\n").filter(Boolean); }
+        catch { /* none found */ }
+        cx.notify();
+      });
+    }
+    cx.notify();
+  }
+
+  pickWith(how, cx) {
+    const space = spaces().find(s => s.active);
+    if (!space) return;
+    cx.spawn(async cx => {
+      try {
+        const p = how === "folder" ? await pickFolder({ prompt: "Show" }) : (await pickFiles({ prompt: "Show" }))?.[0];
+        if (!p) return;
+        if (how === "file" && !p.endsWith(".code-workspace")) { this.note = "That is not a .code-workspace file"; return; }
+        choose(space, p); this.menu = false;
+      } catch (e) { this.note = String(e); }
+      finally { cx.notify(); }
+    });
+  }
+
+  menuView(t) {
+    const space = spaces().find(s => s.active), pick = chosen(space);
+    const set = (p) => (cx) => { choose(space, p); this.menu = false; cx.notify(); };
+    const list = pick?.workspace && !this.found.includes(pick.workspace) ? [pick.workspace, ...this.found] : this.found;
+    const item = (id, label, sub, on, act) => h_flex().id(`ws-${id}`).flex_none().gap(8).px(8).py(5).rounded(6).items_center().cursor_pointer().hover(s => s.bg(t.hover))
+      .on_click((_e, cx) => act(cx))
+      .child(div().w(12).flex_none().text_color(t.accent).child(on ? "✓" : ""))
+      .child(v_flex().flex_1().min_w(0).child(div().truncate().child(label))
+        .when(Boolean(sub), el => el.child(div().truncate().text_size(11).text_color(t.dim).child(sub ?? ""))));
+    return v_flex().id("ws-menu").absolute().top(40).left(8).right(8).p(6).rounded(8).bg(t.raised ?? t.input).border_1().border_color(t.border).shadow_lg()
+      .on_mouse_down_out((_e, cx) => { this.menu = false; this.closedAt = Date.now(); cx.notify(); })
+      .child(div().px(8).pt(2).pb(4).text_size(11).text_color(t.dim).child("Show in this space"))
+      .child(item("auto", "Automatic", "workspaces.json, else a .code-workspace nearby", !pick, set(null)))
+      .children(list.map((p, i) => item(`found-${i}`, p.split("/").pop().replace(/\.code-workspace$/, ""), tilde(p.slice(0, p.lastIndexOf("/"))), pick?.workspace === p, set(p))))
+      .child(div().h(1).my(4).flex_none().bg(t.border))
+      .child(item("file", "Choose a .code-workspace…", null, false, (cx) => this.pickWith("file", cx)))
+      .child(item("folder", "Choose a folder…", pick?.folder ? tilde(pick.folder) : null, Boolean(pick?.folder), (cx) => this.pickWith("folder", cx)))
+      .when(Boolean(this.note), el => el.child(div().px(8).pt(4).text_size(11).text_color(t.blocked).child(this.note ?? "")));
   }
 
   refreshIfDue(cx) {
@@ -308,12 +376,21 @@ export default class Files extends View {
     if (key() !== this.context?.key) this.refresh(cx);
     else this.refreshIfDue(cx);
     const t = theme();
-    return v_flex().id("files").size_full().min_h(0).rounded(10).overflow_hidden().bg(t.input).border_1().border_color(t.border).text_color(t.foreground).text_size(13)
+    const shown = ((this.context?.workspace ?? this.root)?.split(/[\\/]/).pop() ?? "").replace(/\.code-workspace$/, "");
+    return v_flex().id("files").relative().size_full().min_h(0).rounded(10).overflow_hidden().bg(t.input).border_1().border_color(t.border).text_color(t.foreground).text_size(13)
       .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
         .child(div().font_semibold().child("Files"))
-        .child(div().flex_1().min_w(0).truncate().text_right().text_size(12).text_color(t.dim).child((this.context?.workspace ?? this.root)?.split(/[\\/]/).pop() ?? "")))
+        .child(this.on || !this.context
+          ? div().flex_1().min_w(0).truncate().text_right().text_size(12).text_color(t.dim).child(shown)
+          : h_flex().id("ws-pick").flex_1().min_w(0).justify_end().gap(5).items_center().cursor_pointer().rounded(6).px(6).py(3).hover(s => s.bg(t.hover))
+            .when(this.menu, el => el.bg(t.hover))
+            .tooltip("Pick what this space shows: a .code-workspace or a folder")
+            .on_click((_e, cx) => this.openMenu(cx))
+            .child(div().min_w(0).truncate().text_size(12).text_color(this.context.picked ? t.accent : t.dim).child(shown))
+            .child(div().flex_none().text_size(10).text_color(t.dim).child("▾"))))
       .child(v_flex().id("files-tree").flex_1().min_h(0).overflow_y_scrollbar().p(6).children(this.rows("", 0, [], t))
         .when(Boolean(this.error) || !this.entries.get("")?.length, el => el.child(div().p(8).text_size(12).text_color(t.dim).child(this.error || (this.loading ? "Loading files…" : this.root ? "No files" : "No folder"))))
-        .when(this.limited, el => el.child(div().p(8).text_size(11).text_color(t.dim).child("File list limited to 500 entries per folder and 5,000 total"))));
+        .when(this.limited, el => el.child(div().p(8).text_size(11).text_color(t.dim).child("File list limited to 500 entries per folder and 5,000 total"))))
+      .when(this.menu, el => el.child(this.menuView(t)));
   }
 }

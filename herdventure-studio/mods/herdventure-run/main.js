@@ -9,6 +9,12 @@ import { spaces, panes, focused, exec, hc, readTextFile, terminals, run, theme, 
 // <app folder>/workspaces.json ({"Space name": "~/path/x.code-workspace"}: your own file, not part of
 // the layout), else a *.code-workspace in the space's folder or the one above it (looked up once per
 // folder, in the background). Local machine only.
+// What was picked in the Files panel's header for a space (shared "herdventure.workspaces": a
+// .code-workspace or a plain folder): it comes before workspaces.json and the guess.
+function chosen(space) {
+  const p = space && shared("herdventure.workspaces")?.[space.id];
+  return !p ? null : p.endsWith(".code-workspace") ? { workspace: p } : { folder: p };
+}
 const WS = { names: {}, found: new Map(), ready: false };
 readTextFile(`${appHome()}/workspaces.json`)
   .then((t) => { try { WS.names = JSON.parse(t ?? "{}") ?? {}; } catch { /* none */ } })
@@ -86,8 +92,9 @@ export default class Run extends View {
     const space = spaces().find(s => s.active), f = focused();
     const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
     if (!space || space.machine) return { space, id: null };
-    const workspace = workspaceOf(space.name, space.folder || pane?.cwd);
-    return { space, workspace, id: workspace ?? pane?.cwd ?? space.folder };
+    const pick = chosen(space);
+    const workspace = pick ? pick.workspace ?? null : workspaceOf(space.name, space.folder || pane?.cwd);
+    return { space, workspace, id: workspace ?? pick?.folder ?? pane?.cwd ?? space.folder };
   }
 
   load(cx, force) {

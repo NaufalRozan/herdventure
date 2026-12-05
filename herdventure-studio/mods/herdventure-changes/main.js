@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, window, run, appHome, home } from "herdr";
+import { spaces, panes, focused, exec, readTextFile, watchFolder, theme, window, run, appHome, home, shared } from "herdr";
 
 // The panels share data in one VM, but their host tasks belong to separate copies.
 const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
@@ -50,6 +50,12 @@ async function repoStatus(root, on, { after, visiting, urgent, allowInactive }, 
 // <app folder>/workspaces.json ({"Space name": "~/path/x.code-workspace"}: your own file, not part of
 // the layout), else a *.code-workspace in the space's folder or the one above it (looked up once per
 // folder, in the background). Local machine only.
+// What was picked in the Files panel's header for a space (shared "herdventure.workspaces": a
+// .code-workspace or a plain folder): it comes before workspaces.json and the guess.
+function chosen(space) {
+  const p = space && shared("herdventure.workspaces")?.[space.id];
+  return !p ? null : p.endsWith(".code-workspace") ? { workspace: p } : { folder: p };
+}
 const WS = { names: {}, found: new Map(), ready: false };
 readTextFile(`${appHome()}/workspaces.json`)
   .then((t) => { try { WS.names = JSON.parse(t ?? "{}") ?? {}; } catch { /* none */ } })
@@ -110,10 +116,11 @@ function location() {
   const space = spaces().find(s => s.active), f = focused();
   const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
-  const workspace = on ? null : workspaceOf(space?.name, space?.folder || pane?.cwd);
+  const pick = on ? null : chosen(space);
+  const workspace = on ? null : pick ? pick.workspace ?? null : workspaceOf(space?.name, space?.folder || pane?.cwd);
   const repo = workspace ? picked.get(workspace) : null;
-  const cwd = workspace ? (repo ? `${dirOf(workspace)}/${repo}` : null) : pane?.cwd || f?.cwd || space?.folder;
-  return { cwd, on, space: space?.id, workspace, paneCwd: workspace ? null : pane?.cwd };
+  const cwd = workspace ? (repo ? `${dirOf(workspace)}/${repo}` : null) : pick?.folder || pane?.cwd || f?.cwd || space?.folder;
+  return { cwd, on, space: space?.id, workspace, paneCwd: workspace ? null : pick?.folder || pane?.cwd };
 }
 const key = () => JSON.stringify(location());
 // Reads write nothing under .git (no index refresh or lock, no fsmonitor cookie):
@@ -164,7 +171,8 @@ export default class Changes extends View {
     this.input.on("focus", (_e, cx) => { this.typing = true; cx.notify(); });
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
     this.refresh(cx);
-    cx.timer.every(500, cx => this.refreshIfDue(cx));
+    // A pick in the Files panel's header changes the key: redraw to follow it.
+    cx.timer.every(500, cx => { if (key() !== this.context?.key) cx.notify(); else this.refreshIfDue(cx); });
   }
 
   // Branch, ahead/behind and changed-file count of each workspace repo.

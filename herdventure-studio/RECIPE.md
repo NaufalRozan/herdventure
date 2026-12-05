@@ -61,7 +61,13 @@ There is no system title bar: the traffic lights sit at 14,13. Terminal padding 
   - The device chip lists `flutter devices` and emulators. Picking one sets the device that
     Debug & Run uses.
 - **Workspace / Source Control:** each space shows the folders of its VS Code workspace.
-  - The workspace is found by space name in `workspaces.json` in the Herdr app folder, else a
+  - Click the name at the right of the Files header to pick what this space shows:
+    - Automatic.
+    - A `*.code-workspace` found in the space's folder or the one above, up to two levels deep.
+    - Another `.code-workspace` from the file picker, or a plain folder from the folder picker.
+  - The pick is kept per space id in shared `herdventure.workspaces`, and the header shows it in the
+    accent color. Source Control, Debug & Run and Go to File follow it at once, with no restart.
+  - Automatic means: by space name in `workspaces.json` in the Herdr app folder, else a
     `*.code-workspace` in the space's folder or the one above.
   - Opening a file or diff splits a `herdventure-editor` pane beside the terminal, with one group
     of tabs per Herdr tab. Its syntax colors follow the theme: `#b9a4ff` keywords, `#7fdcae`
@@ -100,8 +106,8 @@ There is no system title bar: the traffic lights sit at 14,13. Terminal padding 
   - `herdventure-goto`
 - **Herdr APIs:**
   - Reads: `spaces()`, `panes()`, `agents()`, `layout()`, `focused()`, `home()`, `appHome()`,
-    `readTextFile`.
-  - Shared values: `shared`/`setShared` (`run.devices`, `herdventure.lang`, …).
+    `readTextFile`, `pickFiles`, `pickFolder`.
+  - Shared values: `shared`/`setShared` (`run.devices`, `herdventure.lang`, `herdventure.workspaces`, …).
   - Commands: `space.new`, `app.palette`, `app.settings`, `layout.toggle`, `pane.split`,
     `pane.zoom`, `pane.close`, `pane.focus`.
 - **Programs it runs:**
